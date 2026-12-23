@@ -71,8 +71,22 @@ const Store = (() => {
     try { await FS.deleteFile({ path: `${PUB.folder}/${name}`, directory: PUB.directory }); } catch(e){}
   }
 
-  /* hand a text file to the user: share sheet where possible (iPhone), else download */
+  /* import one entry; returns false if an identical entry already exists */
+  async function importEntry(name, text){
+    const existing = await list();
+    if(existing.some(e => e.name === name && e.text === text)) return false;
+    await save(name.replace(/\.txt$/i, ""), text);
+    return true;
+  }
+
+  /* hand a text file to the user: share sheet where possible (iPhone), else download.
+     In the Android app (no downloads in the WebView) the file is written to Documents/MoodyCrow instead. */
   async function exportText(name, text){
+    if(isNative){
+      await ensurePerm();
+      await FS.writeFile({ path: `${PUB.folder}/${name}`, data: text, directory: PUB.directory, encoding: "utf8", recursive: true });
+      return "native";
+    }
     const file = new File([text], name, { type: "text/plain" });
     if(navigator.canShare && navigator.canShare({ files: [file] })){
       try { await navigator.share({ files: [file], title: name }); return true; }
@@ -85,5 +99,5 @@ const Store = (() => {
     return true;
   }
 
-  return { isNative, list, save, remove, exportText };
+  return { isNative, list, save, remove, exportText, importEntry };
 })();

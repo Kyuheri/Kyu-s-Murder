@@ -425,11 +425,34 @@ $$("[data-open-settings]").forEach(b => b.onclick = () => {
 });
 $("setClose").onclick = () => $("settings").classList.remove("show");
 $("settings").onclick = e => { if(e.target.id === "settings") $("settings").classList.remove("show"); };
+/* import: single entry files, or one "export all" file (entries separated by "##### name #####") */
+$("importAll").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ""; if(!files.length) return;
+  let n = 0;
+  try {
+    for(const f of files){
+      const text = (await f.text()).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+      const parts = [];
+      const re = /^##### (.+?) #####\n\n?/gm; let m, last = null;
+      while((m = re.exec(text))){ if(last) parts.push([last.name, text.slice(last.end, m.index).replace(/\n+$/, "\n")]); last = { name: m[1], end: re.lastIndex }; }
+      if(last) parts.push([last.name, text.slice(last.end).replace(/\n+$/, "\n")]);
+      else parts.push([f.name, text]);
+      for(let [name, body] of parts){
+        if(!/^\d{4}-\d{2}-\d{2}_/.test(name)) name = `${isoDay(new Date(f.lastModified || Date.now()))}_${name}`;
+        if(!/\.txt$/i.test(name)) name += ".txt";
+        if(await Store.importEntry(name, body)) n++;
+      }
+    }
+    toast(n ? t("importedN").replace("{n}", n) : t("importNone"));
+  } catch(err){ toast(t("importFailed") + (err.message || err)); }
+};
 $("exportAll").onclick = async () => {
   const all = (await Store.list()).sort((a,b) => a.name.localeCompare(b.name));
   if(!all.length){ toast(t("nothingToExport")); return; }
   const text = all.map(e => `##### ${e.name} #####\n\n${e.text}`).join("\n\n");
-  if(await Store.exportText(`moody-crow_${isoDay(new Date())}_all.txt`, text)) toast(t("exported"));
+  const r = await Store.exportText(`moody-crow_${isoDay(new Date())}_all.txt`, text);
+  if(r) toast(r === "native" ? t("savedDocs") : t("exported"));
 };
 
 /* ================= theme + language ================= */
