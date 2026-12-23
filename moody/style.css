@@ -144,6 +144,7 @@ textarea:focus{border-color:var(--lav-400);background:var(--card)}
 .actions{display:flex;gap:8px;margin-top:14px}
 .actions button,.wideBtn{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
 .wideBtn{width:100%}
+.privacyLink{display:block;text-align:center;text-decoration:none;margin-top:8px;color:var(--lav-600)}
 .ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .ghost.danger{color:var(--danger)}
 .ghost.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}

@@ -447,6 +447,7 @@ function applyAll(){
   $$("[data-date]").forEach(el => el.textContent = longDate(new Date()));
   $("search").placeholder = t("search"); $("newQ").placeholder = t("newQ"); $("newHint").placeholder = t("newHint");
   $("storageInfo").textContent = Store.isNative ? t("storageNative") : t("storageWeb");
+  $("privacyLink").href = `https://kyuheri.github.io/Kyu-s-Murder/datenschutz/?lang=${settings.lang}`;
   labelWheel();
   if($("settings").classList.contains("show")) renderQList();
   route(true);

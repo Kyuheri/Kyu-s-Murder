@@ -132,6 +132,7 @@ html[data-theme="dark"] .seg button.on{background:var(--p200);color:#fff}
   box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
 .switch input:checked + span{background:var(--p500)}
 .switch input:checked + span::after{transform:translateX(18px)}
+.privacyLink{display:block;text-align:center;text-decoration:none;margin-top:10px}
 .field{width:100%;padding:11px;border-radius:10px;border:2px solid var(--p200);font:inherit;font-size:15px;color:var(--ink);
   background:var(--card);margin-bottom:8px}
 .field:focus{outline:none;border-color:var(--p500)}
@@ -212,6 +213,7 @@ html[data-theme="dark"] .seg button.on{background:var(--p200);color:#fff}
     <button class="btn purple" id="exp" data-t="export"></button>
     <button class="btn ghost" id="imp" data-t="import"></button>
   </div>
+  <a class="btn ghost privacyLink" id="privacyLink" target="_blank" rel="noopener" data-t="privacy"></a>
   <input type="file" id="impFile" accept=".csv,text/csv,text/plain,application/json,.json" hidden>
 </dialog>
 <div id="toast"></div>
@@ -247,7 +249,7 @@ const T = {
     yourData:'Your data', dataHint:'Export saves all periods and symptoms as a .csv file that opens in Excel or Google Sheets. Import loads such a file back in.',
     export:'Export (.csv)', import:'Import file', exportFailed:'Export failed: ', importConfirm:'Replace the data in this app with the contents of this file?',
     imported:'File imported', importFailed:'Import failed: ', noData:'no periods or symptoms found in this file', badFile:'not a valid file',
-    settingsA:'Settings', prevMonth:'Previous month', nextMonth:'Next month', close:'Close',
+    settingsA:'Settings', privacy:'Privacy policy', prevMonth:'Previous month', nextMonth:'Next month', close:'Close',
     csv:['Type','Date','End date','Symptoms','Period','Symptoms']
   },
   de: {
@@ -277,7 +279,7 @@ const T = {
     yourData:'Deine Daten', dataHint:'Der Export speichert alle Perioden und Symptome als .csv-Datei, die sich in Excel oder Google Tabellen öffnen lässt. Mit Import lädst du so eine Datei wieder.',
     export:'Exportieren (.csv)', import:'Datei importieren', exportFailed:'Export fehlgeschlagen: ', importConfirm:'Die Daten in dieser App durch den Inhalt der Datei ersetzen?',
     imported:'Datei importiert', importFailed:'Import fehlgeschlagen: ', noData:'keine Perioden oder Symptome in der Datei gefunden', badFile:'keine gültige Datei',
-    settingsA:'Einstellungen', prevMonth:'Voriger Monat', nextMonth:'Nächster Monat', close:'Schließen',
+    settingsA:'Einstellungen', privacy:'Datenschutzerklärung', prevMonth:'Voriger Monat', nextMonth:'Nächster Monat', close:'Schließen',
     csv:['Typ','Datum','Enddatum','Symptome','Periode','Symptome']
   }
 };
@@ -515,6 +517,7 @@ function applySettings() {
   $$('[data-theme]').forEach(b => { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.theme === st.theme); });
   $$('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === st.lang));
   $('#newSym').placeholder = t('newSym'); $('#newShort').placeholder = t('newShort');
+  $('#privacyLink').href = `https://kyuheri.github.io/Kyu-s-Murder/datenschutz/?lang=${st.lang}`;
   renderSymList(); render();
 }
 function renderSymList(flashId) {

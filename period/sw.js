@@ -1,6 +1,6 @@
 /* Period Crow – offline support for the web app (not used by the Android app).
    Bump VERSION whenever files change so phones pick up the update. */
-const VERSION = "periodcrow-v2";
+const VERSION = "periodcrow-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "crow.png", "icon-192.png", "icon-512.png", "icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
