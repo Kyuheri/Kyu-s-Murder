@@ -99,50 +99,43 @@ const DEFAULT_QUESTIONS = {
   }
 };
 
-/* German names for the wheel (internal keys stay English) */
+/* Mood wheel: 8 families based on the basic emotions of DBT emotion regulation.
+   Own word selection (not copied from any published wheel). Internal keys are English; DE gives the German words.
+   Order: clockwise from 12 o'clock. */
+const WHEEL = [
+  ["Happiness",{"Content":["Grateful","Serene"],"Cheerful":["Exuberant","Silly"],"Proud":["Self-assured","Validated"],"Enthusiastic":["Inspired","Energised"]}],
+  ["Love",{"Tender":["In love","Attached"],"Connected":["Trusting","Belonging"],"Caring":["Compassionate","Protective"]}],
+  ["Sadness",{"Lonely":["Left out","Abandoned"],"Grieving":["Longing","Wistful"],"Low":["Hopeless","Empty"],"Disappointed":["Let down","Disillusioned"]}],
+  ["Fear",{"Nervous":["Tense","Shaky"],"Worried":["Brooding","Pessimistic"],"Panicked":["Frozen","Frantic"],"Overwhelmed":["Helpless","Defenceless"]}],
+  ["Anger",{"Annoyed":["Impatient","Touchy"],"Frustrated":["Blocked","Powerless"],"Enraged":["Raging","Hostile"]}],
+  ["Disgust",{"Disgusted":["Nauseous","Shuddering"],"Contemptuous":["Superior","Dismissive"]}],
+  ["Envy & Jealousy",{"Envious":["Overlooked","Bitter"],"Jealous":["Possessive","Suspicious"],"Unsettled":["Threatened","Clingy"]}],
+  ["Shame & Guilt",{"Ashamed":["Exposed","Embarrassed"],"Inadequate":["Flawed","Small"],"Guilty":["Remorseful","Responsible"]}]
+];
+
 const DE = {
-  Fearful:"Ängstlich",Scared:"Verängstigt",Helpless:"Hilflos",Frightened:"Erschrocken",Anxious:"Unruhig",Overwhelmed:"Überfordert",
-  Worried:"Besorgt",Insecure:"Unsicher",Inadequate:"Unzulänglich",Inferior:"Minderwertig",Weak:"Schwach",Worthless:"Wertlos",
-  Insignificant:"Unbedeutend",Rejected:"Abgelehnt",Excluded:"Ausgeschlossen",Persecuted:"Verfolgt",Threatened:"Bedroht",
-  Nervous:"Nervös",Exposed:"Bloßgestellt",
-  Angry:"Wütend","Let down":"Im Stich gelassen",Betrayed:"Verraten",Resentful:"Nachtragend",Humiliated:"Gedemütigt",
-  Disrespected:"Missachtet",Ridiculed:"Verspottet",Bitter:"Verbittert",Indignant:"Empört",Violated:"Verletzt",Mad:"Sauer",
-  Furious:"Rasend",Jealous:"Eifersüchtig",Aggressive:"Aggressiv",Provoked:"Provoziert",Hostile:"Feindselig",
-  Frustrated:"Frustriert",Infuriated:"Aufgebracht",Annoyed:"Genervt",Distant:"Distanziert",Withdrawn:"Zurückgezogen",
-  Numb:"Taub",Critical:"Kritisch",Sceptical:"Skeptisch",Dismissive:"Abweisend",
-  Disgusted:"Angewidert",Disapproving:"Missbilligend",Judgmental:"Wertend",Embarrassed:"Peinlich berührt",
-  Disappointed:"Enttäuscht",Appalled:"Fassungslos",Revolted:"Abgestoßen",Awful:"Furchtbar",Nauseated:"Übel",
-  Detestable:"Abscheulich",Repelled:"Abgeschreckt",Horrified:"Entsetzt",Hesitant:"Zögerlich",
-  Sad:"Traurig",Hurt:"Gekränkt",Depressed:"Niedergeschlagen",Empty:"Leer",Guilty:"Schuldig",Remorseful:"Reumütig",
-  Ashamed:"Beschämt",Despair:"Verzweifelt",Powerless:"Machtlos",Grief:"Trauernd",Vulnerable:"Verletzlich",
-  Fragile:"Zerbrechlich",Victimised:"Schikaniert",Lonely:"Einsam",Abandoned:"Verlassen",Isolated:"Isoliert",
-  Happy:"Glücklich",Optimistic:"Optimistisch",Inspired:"Inspiriert",Hopeful:"Hoffnungsvoll",Trusting:"Vertrauensvoll",
-  Intimate:"Verbunden",Sensitive:"Feinfühlig",Peaceful:"Friedlich",Thankful:"Dankbar",Loving:"Liebevoll",Powerful:"Stark",
-  Creative:"Kreativ",Courageous:"Mutig",Accepted:"Angenommen",Valued:"Wertgeschätzt",Respected:"Respektiert",Proud:"Stolz",
-  Confident:"Selbstsicher",Successful:"Erfolgreich",Interested:"Interessiert",Inquisitive:"Wissbegierig",Curious:"Neugierig",
-  Content:"Zufrieden",Joyful:"Freudig",Free:"Frei",Playful:"Verspielt",Cheeky:"Frech",Aroused:"Erregt",
-  Surprised:"Überrascht",Excited:"Aufgeregt",Energetic:"Energiegeladen",Eager:"Eifrig",Amazed:"Erstaunt",Awe:"Ehrfürchtig",
-  Astonished:"Verblüfft",Confused:"Verwirrt",Perplexed:"Ratlos",Disillusioned:"Desillusioniert",Startled:"Aufgeschreckt",
-  Dismayed:"Bestürzt",Shocked:"Schockiert",
-  Bad:"Schlecht",Tired:"Müde",Unfocussed:"Unkonzentriert",Sleepy:"Schläfrig",Stressed:"Gestresst",
-  "Out of control":"Außer Kontrolle",Busy:"Beschäftigt",Rushed:"Gehetzt",Pressured:"Unter Druck",Bored:"Gelangweilt",
-  Apathetic:"Antriebslos",Indifferent:"Gleichgültig"
+  "Happiness":"Freude","Content":"Zufrieden","Grateful":"Dankbar","Serene":"Gelassen","Cheerful":"Fröhlich","Exuberant":"Ausgelassen",
+  "Silly":"Albern","Proud":"Stolz","Self-assured":"Selbstbewusst","Validated":"Bestätigt","Enthusiastic":"Begeistert",
+  "Inspired":"Inspiriert","Energised":"Voller Energie",
+  "Love":"Liebe","Tender":"Zärtlich","In love":"Verliebt","Attached":"Anhänglich","Connected":"Verbunden","Trusting":"Vertrauensvoll",
+  "Belonging":"Zugehörig","Caring":"Fürsorglich","Compassionate":"Mitfühlend","Protective":"Beschützend",
+  "Sadness":"Traurigkeit","Lonely":"Einsam","Left out":"Ausgeschlossen","Abandoned":"Verlassen","Grieving":"Trauernd",
+  "Longing":"Sehnsüchtig","Wistful":"Wehmütig","Low":"Niedergeschlagen","Hopeless":"Hoffnungslos","Empty":"Leer",
+  "Disappointed":"Enttäuscht","Let down":"Im Stich gelassen","Disillusioned":"Ernüchtert",
+  "Fear":"Angst","Nervous":"Nervös","Tense":"Angespannt","Shaky":"Zittrig","Worried":"Besorgt","Brooding":"Grübelnd",
+  "Pessimistic":"Pessimistisch","Panicked":"Panisch","Frozen":"Erstarrt","Frantic":"Kopflos","Overwhelmed":"Überfordert",
+  "Helpless":"Hilflos","Defenceless":"Ausgeliefert",
+  "Anger":"Wut","Annoyed":"Genervt","Impatient":"Ungeduldig","Touchy":"Dünnhäutig","Frustrated":"Frustriert","Blocked":"Blockiert",
+  "Powerless":"Machtlos","Enraged":"Zornig","Raging":"Rasend","Hostile":"Feindselig",
+  "Disgust":"Ekel","Disgusted":"Angewidert","Nauseous":"Übel","Shuddering":"Schaudernd","Contemptuous":"Verächtlich",
+  "Superior":"Überlegen","Dismissive":"Abweisend",
+  "Envy & Jealousy":"Neid & Eifersucht","Envious":"Neidisch","Overlooked":"Zurückgesetzt","Bitter":"Verbittert",
+  "Jealous":"Eifersüchtig","Possessive":"Besitzergreifend","Suspicious":"Misstrauisch","Unsettled":"Verunsichert",
+  "Threatened":"Bedroht","Clingy":"Klammernd",
+  "Shame & Guilt":"Scham & Schuld","Ashamed":"Beschämt","Exposed":"Bloßgestellt","Embarrassed":"Verlegen",
+  "Inadequate":"Unzulänglich","Flawed":"Fehlerhaft","Small":"Klein","Guilty":"Schuldig","Remorseful":"Reuevoll",
+  "Responsible":"Verantwortlich"
 };
 
-/* Mood wheel, clockwise from 12 o'clock as in the original picture */
-const WHEEL = [
-  ["Fearful",{Scared:["Helpless","Frightened"],Anxious:["Overwhelmed","Worried"],Insecure:["Inadequate","Inferior"],Weak:["Worthless","Insignificant"],Rejected:["Excluded","Persecuted"],Threatened:["Nervous","Exposed"]}],
-  ["Angry",{"Let down":["Betrayed","Resentful"],Humiliated:["Disrespected","Ridiculed"],Bitter:["Indignant","Violated"],Mad:["Furious","Jealous"],Aggressive:["Provoked","Hostile"],Frustrated:["Infuriated","Annoyed"],Distant:["Withdrawn","Numb"],Critical:["Sceptical","Dismissive"]}],
-  ["Disgusted",{Disapproving:["Judgmental","Embarrassed"],Disappointed:["Appalled","Revolted"],Awful:["Nauseated","Detestable"],Repelled:["Horrified","Hesitant"]}],
-  ["Sad",{Hurt:["Embarrassed","Disappointed"],Depressed:["Inferior","Empty"],Guilty:["Remorseful","Ashamed"],Despair:["Powerless","Grief"],Vulnerable:["Fragile","Victimised"],Lonely:["Abandoned","Isolated"]}],
-  ["Happy",{Optimistic:["Inspired","Hopeful"],Trusting:["Intimate","Sensitive"],Peaceful:["Thankful","Loving"],Powerful:["Creative","Courageous"],Accepted:["Valued","Respected"],Proud:["Confident","Successful"],Interested:["Inquisitive","Curious"],Content:["Joyful","Free"],Playful:["Cheeky","Aroused"]}],
-  ["Surprised",{Excited:["Energetic","Eager"],Amazed:["Awe","Astonished"],Confused:["Perplexed","Disillusioned"],Startled:["Dismayed","Shocked"]}],
-  ["Bad",{Tired:["Unfocussed","Sleepy"],Stressed:["Out of control","Overwhelmed"],Busy:["Rushed","Pressured"],Bored:["Apathetic","Indifferent"]}]
-];
-
-/* Colours from the original wheel: [core, middle, outer] */
-const TONES = [
-  ["#f7d98a","#fdf1c9","#fbe39c"], ["#f3989d","#fbd3d6","#f5a4a8"], ["#9d9d9d","#d9d9d9","#adadad"],
-  ["#a4c4ea","#d7e6f7","#a9c7ec"], ["#f8ef8e","#fdf8cf","#f9f19b"], ["#c4a3dc","#e7d8f2","#c9abe0"],
-  ["#97dcbb","#d3f1e2","#a1dfc1"]
-];
+/* Colours per family: [core, middle ring, outer ring] */
+const TONES = [45,330,212,262,2,85,300,20].map(h => [`hsl(${h},62%,76%)`, `hsl(${h},70%,91%)`, `hsl(${h},58%,83%)`]);

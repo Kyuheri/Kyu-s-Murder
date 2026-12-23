@@ -114,7 +114,8 @@ section > h2{margin-bottom:12px}
 .wseg.on{fill:var(--sel) !important}
 .lbl{pointer-events:none;fill:var(--onPastel);dominant-baseline:central;text-anchor:middle}
 .lbl.on{fill:var(--selInk);font-weight:600}
-.lbl.core{font-weight:600}
+.lbl.core{font-weight:700}
+.lbl.mid{font-weight:600}
 .tip{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
 
 /* ---------- slider ---------- */

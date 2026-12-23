@@ -77,7 +77,7 @@ function entryIcon(e){
   if(entryType(e.name) === "behaviour")
     return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
   const cores = [...new Set(e.text.split("\n").filter(l => l.startsWith("  • ")).map(l => CORE_INDEX[l.slice(4).split(" › ")[0]]).filter(i => i !== undefined))];
-  const cols = (cores.length ? cores : [5]).slice(0,3).map(i => TONES[i][0]);
+  const cols = cores.length ? cores.slice(0,3).map(i => TONES[i][0]) : ["var(--lav-400)"];   // old entries (previous wheel): neutral dot
   return `<span class="mini">${cols.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
 }
 function dayLabel(iso){
@@ -129,7 +129,7 @@ $("exportBtn").onclick = () => Store.exportText(openEntry.name, openEntry.text);
 
 /* ================= mood wheel ================= */
 const segs = new Map();
-const C = 500, R = [0, 165, 320, 496];
+const C = 500, R = [0, 190, 335, 496];
 const pt = (r,a) => [C + r*Math.sin(a*Math.PI/180), C - r*Math.cos(a*Math.PI/180)];
 function arc(r0,r1,a0,a1){
   const big = (a1-a0) > 180 ? 1 : 0;
@@ -147,39 +147,68 @@ function addSeg(svg, path, r0,r1,a0,a1, fill, size, cls){
   p.setAttribute("d", arc(r0,r1,a0,a1)); p.setAttribute("class","wseg"); p.setAttribute("fill", fill);
   p.addEventListener("click", () => toggle(path));
   svg.appendChild(p);
-  const a = (a0+a1)/2, r = r0 === 0 ? R[1]*0.58 : (r0+r1)/2;
-  const [x,y] = pt(r,a), rot = (a%360) < 180 ? a-90 : a+90;
   const tx = document.createElementNS(NS,"text");
-  tx.setAttribute("x",x); tx.setAttribute("y",y); tx.setAttribute("transform",`rotate(${rot} ${x} ${y})`);
   tx.setAttribute("class","lbl " + (cls||""));
-  tx.dataset.word = path[path.length-1]; tx.dataset.size = size; tx.dataset.room = r0 === 0 ? R[1]*0.62 : (r1-r0-14);
   svg.appendChild(tx);
-  segs.set(path.join(" › "), { p, tx });
+  segs.set(path.join(" › "), { p, tx, geo: { word: path[path.length-1], r0, r1, a0, a1, size } });
 }
 function drawWheel(){
   const svg = $("wheel");
   const total = WHEEL.reduce((n,[,m]) => n + Object.keys(m).length*2, 0);
   const step = 360/total; let a = 0;
+  const later = [];   // labels are drawn after all segments so no segment covers a label
   WHEEL.forEach(([core,mids],i) => {
     const tone = TONES[i], start = a;
     for(const [mid,outers] of Object.entries(mids)){
-      outers.forEach((o,j) => addSeg(svg,[core,mid,o],R[2],R[3],a+j*step,a+(j+1)*step,tone[2],15));
-      addSeg(svg,[core,mid],R[1],R[2],a,a+2*step,tone[1],16.5);
+      outers.forEach((o,j) => addSeg(svg,[core,mid,o],R[2],R[3],a+j*step,a+(j+1)*step,tone[2],17));
+      addSeg(svg,[core,mid],R[1],R[2],a,a+2*step,tone[1],19,"mid");
       a += 2*step;
     }
-    addSeg(svg,[core],0,R[1],start,a,tone[0],24,"core");
+    addSeg(svg,[core],0,R[1],start,a,tone[0],26,"core");
   });
   [R[1],R[2],R[3]-1].forEach(r => {
     const c = document.createElementNS(NS,"circle");
     c.setAttribute("cx",C); c.setAttribute("cy",C); c.setAttribute("r",r); c.setAttribute("fill","none");
     c.setAttribute("stroke-width","3"); c.style.stroke = "var(--card)"; c.style.pointerEvents = "none"; svg.appendChild(c);
   });
+  for(const { tx } of segs.values()) svg.appendChild(tx);
+}
+/* Write a label into its slice. The font size is chosen so the text also fits at its inner (narrower) end;
+   long names break into two lines, one below the other. Family names in the centre all end at the same
+   distance from the edge of the inner circle. */
+function placeLabel(tx, word, { r0, r1, a0, a1, size: maxSize }){
+  const a = (a0+a1)/2, half = (a1-a0)/2*Math.PI/180, rot = (a%360) < 180 ? a-90 : a+90;
+  const inner = r0 === 0 ? R[1]*0.18 : r0+8, outer = r1 - (r0 === 0 ? 16 : 8);
+  function fit(lines){
+    const longest = Math.max(...lines.map(l => l.length));
+    for(let s = maxSize; s >= 6; s -= 0.25){
+      const L = longest*0.58*s;
+      if(L > outer-inner) continue;
+      const mid = r0 === 0 ? outer - L/2 : (r0+r1)/2;
+      if(mid + L/2 > outer + 0.01) continue;
+      if(lines.length*s*1.14 <= 2*(mid - L/2)*Math.sin(half) - 6) return { s, mid };
+    }
+    return { s: 6, mid: (r0+r1)/2 || R[1]*0.6 };
+  }
+  let lines = [word], best = fit(lines);
+  const sp = word.lastIndexOf(" ");
+  if(sp > 0){
+    const two = [word.slice(0,sp), word.slice(sp+1)], f2 = fit(two);
+    if(f2.s > best.s*1.1){ lines = two; best = f2; }
+  }
+  const [x,y] = pt(r0 === 0 ? outer : best.mid, a), s = best.s;
+  tx.setAttribute("transform", `rotate(${rot} ${x} ${y})`);
+  tx.setAttribute("font-size", s.toFixed(1));
+  tx.style.textAnchor = r0 === 0 ? ((a%360) < 180 ? "end" : "start") : "middle";
+  tx.textContent = "";
+  lines.forEach((l,i) => {
+    const ts = document.createElementNS(NS,"tspan");
+    ts.setAttribute("x", x); ts.setAttribute("y", y + (i - (lines.length-1)/2) * s*1.12);
+    ts.textContent = l; tx.appendChild(ts);
+  });
 }
 function labelWheel(){
-  for(const { tx } of segs.values()){
-    const word = W(tx.dataset.word); tx.textContent = word;
-    tx.setAttribute("font-size", Math.min(+tx.dataset.size, +tx.dataset.room / (word.length*0.56)).toFixed(1));
-  }
+  for(const { tx, geo } of segs.values()) placeLabel(tx, W(geo.word), geo);
 }
 
 /* ================= emotion cards ================= */

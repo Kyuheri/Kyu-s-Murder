@@ -1,6 +1,6 @@
 /* Moody Crow – offline support for the web app.
    Bump VERSION whenever files change so phones pick up the update. */
-const VERSION = "moodycrow-v6";
+const VERSION = "moodycrow-v7";
 const FILES = ["./", "index.html", "style.css", "data.js", "storage.js", "app.js", "manifest.webmanifest",
                "icons/icon-192.png", "icons/crow.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png"];
 
