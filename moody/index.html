@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moody Crow</title>
+<meta name="theme-color" content="#eceef5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Moody Crow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone">
+
+  <!-- ============ HOME ============ -->
+  <div class="screen" id="homeScreen">
+    <header>
+      <img class="logo" src="icons/crow.png" alt="Angry crow holding a knife">
+      <div>
+        <h1>Moody Crow</h1>
+        <div class="date" data-date></div>
+      </div>
+      <button class="gear" data-open-settings aria-label="Settings"></button>
+    </header>
+
+    <div class="hello" data-t="hello"></div>
+
+    <button class="bigCard" data-go="emotion">
+      <div class="dots"><i style="background:#f7d98a"></i><i style="background:#f3989d"></i><i style="background:#a4c4ea"></i><i style="background:#c4a3dc"></i><i style="background:#97dcbb"></i></div>
+      <div class="bigTitle" data-t="emotionTitle"></div>
+      <div class="bigDesc" data-t="emotionDesc"></div>
+      <span class="arrow">→</span>
+    </button>
+
+    <button class="bigCard alt" data-go="behaviour">
+      <div class="chainIcon"><i></i><b></b><i></i><b></b><i></i></div>
+      <div class="bigTitle" data-t="behaviourTitle"></div>
+      <div class="bigDesc" data-t="behaviourDesc"></div>
+      <span class="arrow">→</span>
+    </button>
+
+    <h2 class="listHead" data-t="past"></h2>
+    <div id="entryList"></div>
+  </div>
+
+  <!-- ============ FORM (emotion + behaviour) ============ -->
+  <div class="screen" id="formScreen" hidden>
+    <header>
+      <button class="back" data-home aria-label="Back">‹</button>
+      <div>
+        <h1 id="formTitle"></h1>
+        <div class="date" data-date></div>
+      </div>
+      <button class="gear" data-open-settings aria-label="Settings"></button>
+    </header>
+
+    <div id="emotionPart">
+      <section>
+        <div class="head">
+          <h2 data-t="todayFeel"></h2>
+          <div class="seg">
+            <button id="vCards" class="on" data-t="cards"></button>
+            <button id="vWheel" data-t="wheel"></button>
+          </div>
+        </div>
+        <div class="logged" id="logged"></div>
+
+        <div id="cardsView">
+          <div class="search"><span>⌕</span><input id="search" autocomplete="off"></div>
+          <div class="tabs" id="tabs"></div>
+          <div class="famHead" id="famHead"></div>
+          <div class="grid" id="grid"></div>
+        </div>
+
+        <div id="wheelView" hidden>
+          <div class="zoomRow">
+            <div class="seg">
+              <button id="fitBtn" class="on" data-t="whole"></button>
+              <button id="zoomBtn" data-t="zoom"></button>
+            </div>
+          </div>
+          <div class="wheelWrap" id="wrap">
+            <svg id="wheel" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="tip" data-t="tip"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-t="intensity"></h2>
+        <div class="slider">
+          <input type="range" min="0" max="100" value="50" id="intensity">
+          <div class="val" id="intVal">50</div>
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <h2 id="qHead"></h2>
+      <div id="questions"></div>
+    </section>
+
+    <div class="bar"><button class="save" id="saveBtn" data-t="save"></button></div>
+  </div>
+
+  <!-- ============ ENTRY VIEW ============ -->
+  <div class="screen" id="entryScreen" hidden>
+    <header>
+      <button class="back" data-home aria-label="Back">‹</button>
+      <div>
+        <h1 id="entryTitle"></h1>
+        <div class="date" id="entryDate"></div>
+      </div>
+    </header>
+    <section><pre id="entryText"></pre></section>
+    <div class="actions">
+      <button class="ghost danger" id="delBtn"></button>
+      <button class="primary" id="exportBtn" data-t="export"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="modal" id="settings">
+  <div class="sheet">
+    <div class="sheetHead"><h3 data-t="settings"></h3><button class="x" id="setClose">✕</button></div>
+    <div class="setScroll">
+      <div class="setLabel" data-t="appearance"></div>
+      <div class="seg wide">
+        <button data-theme="light" data-t="light"></button>
+        <button data-theme="dark" data-t="dark"></button>
+      </div>
+
+      <div class="setLabel" data-t="language"></div>
+      <div class="seg wide">
+        <button data-lang="de">Deutsch</button>
+        <button data-lang="en">English</button>
+      </div>
+
+      <div class="setLabel row"><span data-t="questions"></span><button class="sortBtn" id="sortBtn"></button></div>
+      <div class="seg wide" style="margin-bottom:10px">
+        <button data-form="emotion" data-t="emotionShort"></button>
+        <button data-form="behaviour" data-t="behaviourShort"></button>
+      </div>
+      <div class="setHint" id="qHint"></div>
+      <div id="qList"></div>
+
+      <div class="setLabel" data-t="addOwn"></div>
+      <input class="field" id="newQ">
+      <input class="field" id="newHint">
+      <button class="addBtn" id="addQ" data-t="addBtn"></button>
+
+      <div class="setLabel" data-t="storage"></div>
+      <div class="setHint" id="storageInfo"></div>
+      <button class="ghost wideBtn" id="exportAll" data-t="exportAll"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SAVED ============ -->
+<div class="modal" id="savedSheet">
+  <div class="sheet">
+    <h3 data-t="saved"></h3>
+    <div class="file" id="savedWhere"></div>
+    <pre id="preview"></pre>
+    <div class="actions">
+      <button class="ghost" id="savedExport" data-t="export"></button>
+      <button class="primary" id="savedDone" data-t="done"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="storage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
