@@ -28,31 +28,60 @@
   ol{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 34px;font-size:14px;line-height:1.55}
   ol li{margin:4px 0}
   .note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+  .lang{margin-left:auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .lang button{border:none;background:none;font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;color:var(--muted);cursor:pointer}
+  .lang button.on{background:var(--bg);color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
 <main>
-  <header><img class="crow" src="moody/icons/crow.png" alt=""><h1>Kyu's Murder</h1></header>
-  <p class="sub">A small flock of private crow apps.</p>
+  <header><img class="crow" src="moody/icons/crow.png" alt=""><h1>Kyu's Murder</h1>
+    <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div></header>
+  <p class="sub" data-t="sub"></p>
 
   <a class="app" href="period/">
     <img src="period/icon-192.png" alt="">
-    <div><b>Period Crow</b><span>Period and symptom tracker</span></div><i>→</i>
+    <div><b>Period Crow</b><span data-t="period"></span></div><i>→</i>
   </a>
   <a class="app" href="moody/">
     <img src="moody/icons/icon-192.png" alt="">
-    <div><b>Moody Crow</b><span>DBT emotion and behaviour diary</span></div><i>→</i>
+    <div><b>Moody Crow</b><span data-t="moody"></span></div><i>→</i>
   </a>
 
-  <h2>Install on iPhone</h2>
-  <ol>
-    <li>Open this page in <b>Safari</b>.</li>
-    <li>Tap the app you want, so that it opens.</li>
-    <li>Tap the <b>Share</b> button (square with arrow), then <b>Add to Home Screen</b>.</li>
-    <li>Open the app from your home screen from now on.</li>
-  </ol>
-  <p class="note">Everything you enter stays on your phone. Nothing is sent to this website or anywhere else.
-  Use the export in each app now and then to keep a backup copy in Files.</p>
+  <h2 data-t="install"></h2>
+  <ol id="steps"></ol>
+  <p class="note" data-t="note"></p>
 </main>
+<script>
+const T = {
+  en: { sub: "A small flock of private crow apps.",
+        period: "Period and symptom tracker", moody: "DBT emotion and behaviour diary",
+        install: "Install on iPhone",
+        steps: ["Open this page in <b>Safari</b>.", "Tap the app you want, so that it opens.",
+                "Tap the <b>Share</b> button (square with arrow), then <b>Add to Home Screen</b>.",
+                "Open the app from your home screen from now on."],
+        note: "Everything you enter stays on your phone. Nothing is sent to this website or anywhere else. Use the export in each app now and then to keep a backup copy in Files." },
+  de: { sub: "Ein kleiner Schwarm privater Krähen-Apps.",
+        period: "Perioden- und Symptom-Tracker (auf Englisch)", moody: "DBT-Tagebuch für Emotionen und Verhalten",
+        install: "Auf dem iPhone installieren",
+        steps: ["Öffne diese Seite in <b>Safari</b>.", "Tippe auf die gewünschte App, damit sie sich öffnet.",
+                "Tippe auf <b>Teilen</b> (Quadrat mit Pfeil) und dann auf <b>Zum Home-Bildschirm</b>.",
+                "Öffne die App ab jetzt über das Symbol auf deinem Home-Bildschirm."],
+        note: "Alles, was du einträgst, bleibt auf deinem Handy. Nichts wird an diese Website oder anderswohin gesendet. Nutze ab und zu den Export in der App, um eine Sicherungskopie in „Dateien“ zu speichern." }
+};
+let lang;
+try { lang = localStorage.getItem("kyu-lang"); } catch(e) {}
+if (!T[lang]) lang = (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+function apply() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = T[lang][el.dataset.t]);
+  document.getElementById("steps").innerHTML = T[lang].steps.map(s => `<li>${s}</li>`).join("");
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang; try { localStorage.setItem("kyu-lang", lang); } catch(e) {} apply();
+});
+apply();
+</script>
 </body>
 </html>
