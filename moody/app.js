@@ -245,12 +245,58 @@ function setView(v){
 }
 $("vCards").onclick = () => setView("cards");
 $("vWheel").onclick = () => setView("wheel");
-$("zoomBtn").onclick = () => {
-  const w = $("wrap"); w.classList.add("zoomed");
-  $("zoomBtn").classList.add("on"); $("fitBtn").classList.remove("on");
-  setTimeout(() => { w.scrollLeft = (w.scrollWidth - w.clientWidth)/2; }, 260);
-};
-$("fitBtn").onclick = () => { $("wrap").classList.remove("zoomed"); $("fitBtn").classList.add("on"); $("zoomBtn").classList.remove("on"); };
+/* ---- wheel zoom: pinch with two fingers, ctrl+scroll on a computer, or the Whole / Zoom buttons ---- */
+const ZMIN = 1, ZMAX = 4;
+let zoom = 1;
+function setZoom(z, fx, fy, px, py){
+  // fx/fy: point of the wheel (0..1) that should end up under the screen point px/py inside the box
+  const w = $("wrap"), svg = $("wheel");
+  zoom = Math.min(ZMAX, Math.max(ZMIN, z));
+  svg.style.width = (zoom*100) + "%";
+  const size = w.clientWidth * zoom;
+  w.scrollLeft = fx*size - px; w.scrollTop = fy*size - py;
+  $("zoomBtn").classList.toggle("on", zoom > 1.02); $("fitBtn").classList.toggle("on", zoom <= 1.02);
+}
+function animateZoom(target){
+  const w = $("wrap"), half = w.clientWidth/2, start = zoom, t0 = performance.now();
+  const fx = (w.scrollLeft + half)/(w.clientWidth*zoom), fy = (w.scrollTop + half)/(w.clientWidth*zoom);
+  const cx = target === 1 ? .5 : fx, cy = target === 1 ? .5 : fy;
+  (function step(now){
+    const k = Math.min(1, (now - t0)/220), e = k*(2-k);
+    setZoom(start + (target-start)*e, fx + (cx-fx)*e, fy + (cy-fy)*e, half, half);
+    if(k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+$("zoomBtn").onclick = () => animateZoom(zoom > 1.02 ? Math.min(ZMAX, zoom*1.5) : 2.3);
+$("fitBtn").onclick = () => animateZoom(1);
+(() => {
+  const w = $("wrap"); let pinch = null;
+  const mid = (t, r) => [((t[0].clientX + t[1].clientX)/2) - r.left, ((t[0].clientY + t[1].clientY)/2) - r.top];
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  w.addEventListener("touchstart", e => {
+    if(e.touches.length !== 2) return;
+    e.preventDefault();
+    const r = w.getBoundingClientRect(), [mx,my] = mid(e.touches, r), size = w.clientWidth*zoom;
+    pinch = { d: dist(e.touches), z: zoom, fx: (w.scrollLeft+mx)/size, fy: (w.scrollTop+my)/size };
+  }, { passive: false });
+  w.addEventListener("touchmove", e => {
+    if(!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const r = w.getBoundingClientRect(), [mx,my] = mid(e.touches, r);
+    setZoom(pinch.z * dist(e.touches)/pinch.d, pinch.fx, pinch.fy, mx, my);   // the point between the fingers stays put
+  }, { passive: false });
+  const end = e => { if(e.touches.length < 2) pinch = null; };
+  w.addEventListener("touchend", end); w.addEventListener("touchcancel", end);
+  // Safari's own page-zoom gesture would fight the pinch: stop it inside the wheel
+  ["gesturestart","gesturechange"].forEach(n => w.addEventListener(n, e => e.preventDefault(), { passive: false }));
+  // computer: ctrl + scroll wheel / trackpad pinch
+  w.addEventListener("wheel", e => {
+    if(!e.ctrlKey) return;
+    e.preventDefault();
+    const r = w.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, size = w.clientWidth*zoom;
+    setZoom(zoom * Math.exp(-e.deltaY/200), (w.scrollLeft+mx)/size, (w.scrollTop+my)/size, mx, my);
+  }, { passive: false });
+})();
 $("search").oninput = renderCards;
 $("intensity").oninput = e => { $("intVal").textContent = e.target.value; drafts.emotion.intensity = +e.target.value; };
 
